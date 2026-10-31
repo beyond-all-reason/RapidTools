@@ -426,6 +426,7 @@ int main(int argc, char const * const * argv)
 			" <Git Path> <Mod Root> <Modinfo> <Store Path> <Git Hash> <Prefix> [Branch] [Version]\n\n";
 		std::cerr << "- [Branch] is by default 'test' or 'stable' (depending if commit log contains STABLE/VERSION{} or not)\n";
 		std::cerr << "- [Version] allows to override the default generated version ({branch}-{num_commits}-{commit}) when [Branch] is set\n";
+		std::cerr << "- RAPIDTOOLS_COMPRESSION_LEVEL environment variable sets the gzip level (0-9) of new pool files, 9 by default\n";
 		return 1;
 	}
 

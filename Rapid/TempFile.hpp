@@ -12,7 +12,7 @@ class TempFileT
 	GzipT mOut;
 
 	public:
-	TempFileT(StoreT & Store);
+	TempFileT(StoreT & Store, int Level = 9);
 	~TempFileT();
 
 	GzipT & getOut();

@@ -5,7 +5,7 @@ namespace Rapid {
 PoolFileT::PoolFileT(StoreT & Store)
 :
 	mStore(Store),
-	mTempFile{Store},
+	mTempFile{Store, Store.getPoolCompressionLevel()},
 	mSize{0}
 {}
 

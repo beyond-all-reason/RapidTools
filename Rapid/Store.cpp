@@ -4,6 +4,7 @@
 #include "String.hpp"
 
 #include <array>
+#include <cstdlib>
 #include <stdexcept>
 #include <string>
 
@@ -14,7 +15,8 @@ namespace Rapid {
 
 StoreT::StoreT(std::string const & Root)
 :
-	mRoot{Root}
+	mRoot{Root},
+	mPoolCompressionLevel{9}
 {}
 
 namespace {
@@ -43,6 +45,20 @@ void touchDirectory(std::string const & Path)
 // This only needs to be called if the library user want to do writing to the pool
 void StoreT::init()
 {
+	// Gzip level for new pool files only, metadata files are tiny and keep their level
+	auto Level = std::getenv("RAPIDTOOLS_COMPRESSION_LEVEL");
+	if (Level != nullptr)
+	{
+		int Value = -1;
+		try
+		{
+			Value = std::stoi(Level);
+		}
+		catch (std::logic_error const &) {}
+		if (Value < 0 || Value > 9) throw std::runtime_error{std::string{"Invalid RAPIDTOOLS_COMPRESSION_LEVEL: '"} + Level + "' (expected 0-9)"};
+		mPoolCompressionLevel = Value;
+	}
+
 	std::random_device Device;
 	mEngine.seed(Device());
 
@@ -68,6 +84,11 @@ void StoreT::init()
 			touchDirectory(Scratch);
 		}
 	}
+}
+
+int StoreT::getPoolCompressionLevel() const
+{
+	return mPoolCompressionLevel;
 }
 
 std::string StoreT::getTempPath()

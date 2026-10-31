@@ -12,11 +12,13 @@ class StoreT
 	std::string mRoot;
 	std::default_random_engine mEngine;
 	std::uniform_int_distribution<unsigned char> mDistribution;
+	int mPoolCompressionLevel;
 
 	public:
 	StoreT(std::string const & Root);
 
 	void init();
+	int getPoolCompressionLevel() const;
 	std::string getTempPath();
 	std::string getSdpPath(DigestT const & Digest) const;
 	std::string getPoolPath(DigestT const & Digest) const;

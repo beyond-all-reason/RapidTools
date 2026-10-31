@@ -54,7 +54,8 @@ int main(int argc, char const * const * argv, char const * const * env)
 
 	if (argc < 3)
 	{
-		std::cerr << "Usage: " << argv[0] << " <Store Path> <Zip Path> [Tag1] ...\n";
+		std::cerr << "Usage: " << argv[0] << " <Store Path> <Zip Path> [Tag1] ...\n\n";
+		std::cerr << "- RAPIDTOOLS_COMPRESSION_LEVEL environment variable sets the gzip level (0-9) of new pool files, 9 by default\n";
 		return 1;
 	}
 

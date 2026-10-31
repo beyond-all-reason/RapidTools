@@ -1,15 +1,16 @@
 #include "TempFile.hpp"
 
 #include <stdexcept>
+#include <string>
 
 #include <unistd.h>
 
 namespace Rapid {
 
-TempFileT::TempFileT(StoreT & Store)
+TempFileT::TempFileT(StoreT & Store, int Level)
 :
 	mPath{Store.getTempPath()},
-	mOut{mPath, "wb9"}
+	mOut{mPath, ("wb" + std::to_string(Level)).c_str()}
 {}
 
 TempFileT::~TempFileT()
