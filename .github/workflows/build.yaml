@@ -14,7 +14,11 @@ jobs:
       contents: read
     strategy:
       matrix:
-        debian_version: [12, 13]
+        include:
+          - { distro: debian, version: "12" }
+          - { distro: debian, version: "13" }
+          - { distro: ubuntu, version: "24.04" }
+          - { distro: ubuntu, version: "26.04" }
     steps:
       - name: Get version
         run: |
@@ -27,11 +31,11 @@ jobs:
       - name: Build
         run: ./build.sh
         env:
-          DISTRO: debian
-          DISTRO_VERSION: ${{ matrix.debian_version }}
+          DISTRO: ${{ matrix.distro }}
+          DISTRO_VERSION: ${{ matrix.version }}
       - uses: actions/upload-artifact@v4
         with:
-          name: debs-debian${{ matrix.debian_version }}
+          name: debs-${{ matrix.distro }}${{ matrix.version }}
           path: out/*deb
   release:
     runs-on: ubuntu-latest
