@@ -19,8 +19,7 @@ pkg_check_modules(zlib REQUIRED IMPORTED_TARGET zlib)
 pkg_check_modules(lua51 REQUIRED IMPORTED_TARGET lua51)
 pkg_check_modules(libgit2 REQUIRED IMPORTED_TARGET libgit2)
 pkg_check_modules(libzip REQUIRED IMPORTED_TARGET libzip)
-
-add_subdirectory(External/md5)
+pkg_check_modules(libcrypto REQUIRED IMPORTED_TARGET libcrypto)
 
 add_library(Rapid
     Rapid/ArchiveEntry.cpp
@@ -46,7 +45,7 @@ add_library(Rapid
     Rapid/ZipFile.cpp
 )
 target_link_libraries(Rapid
-    PUBLIC md5 PkgConfig::lua51 PkgConfig::zlib PkgConfig::libzip
+    PUBLIC PkgConfig::lua51 PkgConfig::zlib PkgConfig::libzip PkgConfig::libcrypto
 )
 target_include_directories(Rapid
     PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>

@@ -15,6 +15,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       libgit2-dev \
       libzip-dev \
       zlib1g-dev \
+      libssl-dev \
       pkg-config \
       cmake \
     && rm -rf /var/lib/apt/lists/*
