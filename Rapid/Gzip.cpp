@@ -11,6 +11,7 @@ GzipT::GzipT()
 
 GzipT::GzipT(std::string const & Path, char const * Mode)
 {
+	// gzopen writes no file name and a zero mtime, so output is reproducible
 	mFile = gzopen(Path.c_str(), Mode);
 	mPath = Path;
 	if (mFile == nullptr) throw std::runtime_error{"Error opening gzip:" + mPath};
