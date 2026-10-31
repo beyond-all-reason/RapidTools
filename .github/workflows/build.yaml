@@ -23,10 +23,12 @@ jobs:
           else
             echo "VERSION=0.0.0" >> $GITHUB_ENV
           fi
-      - uses: earthly/actions-setup@v1
       - uses: actions/checkout@v5
       - name: Build
-        run: earthly +build --VERSION=$VERSION --DEBIAN_VERSION=${{ matrix.debian_version }}
+        run: ./build.sh
+        env:
+          DISTRO: debian
+          DISTRO_VERSION: ${{ matrix.debian_version }}
       - uses: actions/upload-artifact@v4
         with:
           name: debs-debian${{ matrix.debian_version }}

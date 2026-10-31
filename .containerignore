@@ -1,0 +1,9 @@
+.git
+/builddir*
+/out
+# Not needed inside the build; excluded so editing them does not invalidate
+# the cached `COPY . .` and force a full rebuild.
+/Containerfile
+/build.sh
+/.containerignore
+/.github
