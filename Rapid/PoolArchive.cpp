@@ -253,7 +253,7 @@ ssize_t handleZip(void * State, void * Data, std::size_t Length, enum zip_source
 #if LIBZIP_VERSION_MAJOR >= 1
 	case ZIP_SOURCE_SUPPORTS:
 	{
-		return zip_source_make_command_bitmap(ZIP_SOURCE_OPEN, ZIP_SOURCE_READ, ZIP_SOURCE_CLOSE, ZIP_SOURCE_STAT, ZIP_SOURCE_ERROR, ZIP_SOURCE_FREE);
+		return zip_source_make_command_bitmap(ZIP_SOURCE_OPEN, ZIP_SOURCE_READ, ZIP_SOURCE_CLOSE, ZIP_SOURCE_STAT, ZIP_SOURCE_ERROR, ZIP_SOURCE_FREE, -1);
 	}
 
 #endif
