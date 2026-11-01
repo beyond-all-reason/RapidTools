@@ -17,4 +17,9 @@ ZipT::~ZipT()
 	zip_close(mZip);
 }
 
+std::size_t ZipT::getNumEntries() const
+{
+	return zip_get_num_entries(mZip, 0);
+}
+
 }

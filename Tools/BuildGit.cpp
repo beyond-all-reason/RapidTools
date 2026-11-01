@@ -1,5 +1,6 @@
 #include "Rapid/Hex.hpp"
 #include "Rapid/LastGit.hpp"
+#include "Rapid/Parallel.hpp"
 #include "Rapid/PoolArchive.hpp"
 #include "Rapid/PoolFile.hpp"
 #include "Rapid/ScopeGuard.hpp"
@@ -13,9 +14,12 @@
 #include <stdexcept>
 #include <string>
 #include <unordered_map>
+#include <utility>
+#include <vector>
 #include <optional>
 
 #include <git2.h>
+#include <omp.h>
 #include <sys/types.h>
 #include <sys/stat.h>
 
@@ -142,15 +146,11 @@ void processDiff(git_diff *Diff, StoreT& Store, PoolArchiveT& Archive, git_repos
 {
 	auto && DiffGuard = makeScopeGuard([&] { git_diff_free(Diff); });
 
-	// Helper function used for adds/modifications
+	// Adds/modifications are collected and written to the pool in parallel after the loop
+	std::vector<std::pair<std::string, git_oid>> Adds;
 	auto add = [&](git_diff_delta const * Delta, const std::string& fullPath)
 	{
-		git_blob * Blob;
-
-		checkRet(git_blob_lookup(&Blob, Repo, &Delta->new_file.id), "git_blob_lookup");
-		auto && BlobGuard = makeScopeGuard([&] { git_blob_free(Blob); });
-		auto FileEntry = addPoolFile(Store, git_blob_rawcontent(Blob), git_blob_rawsize(Blob));
-		Archive.add(fullPath, FileEntry);
+		Adds.emplace_back(fullPath, Delta->new_file.id);
 	};
 
 	// Update the archive with this diff
@@ -228,6 +228,24 @@ void processDiff(git_diff *Diff, StoreT& Store, PoolArchiveT& Archive, git_repos
 			default: throw std::runtime_error{"Unsupported delta"};
 		}
 	}
+
+	// The object database is thread safe, but holds a lock while inflating objects, so each thread opens its own
+	std::vector<git_odb *> Odbs(omp_get_max_threads(), nullptr);
+	auto && OdbsGuard = makeScopeGuard([&] { for (auto Odb : Odbs) git_odb_free(Odb); });
+	std::string const ObjectsPath = concat(git_repository_commondir(Repo), "objects");
+
+	std::vector<FileEntryT> Entries(Adds.size());
+	parallelFor(Adds.size(), [&](std::size_t I)
+	{
+		auto & Odb = Odbs[omp_get_thread_num()];
+		if (Odb == nullptr) checkRet(git_odb_open(&Odb, ObjectsPath.c_str()), "git_odb_open", ObjectsPath);
+
+		git_odb_object * Object;
+		checkRet(git_odb_read(&Object, Odb, &Adds[I].second), "git_odb_read");
+		auto && ObjectGuard = makeScopeGuard([&] { git_odb_object_free(Object); });
+		Entries[I] = addPoolFile(Store, git_odb_object_data(Object), git_odb_object_size(Object));
+	});
+	for (std::size_t I = 0; I != Adds.size(); ++I) Archive.add(Adds[I].first, Entries[I]);
 }
 
 void processRepo(StoreT& Store, PoolArchiveT& Archive, git_repository* Repo, const std::string& ModRoot, const std::string& oldHash, const std::string& newHash, const std::string& pathPrefix)
@@ -423,6 +441,7 @@ int main(int argc, char const * const * argv)
 		std::cerr << "- [Branch] is by default 'test' or 'stable' (depending if commit log contains STABLE/VERSION{} or not)\n";
 		std::cerr << "- [Version] allows to override the default generated version ({branch}-{num_commits}-{commit}) when [Branch] is set\n";
 		std::cerr << "- RAPIDTOOLS_COMPRESSION_LEVEL environment variable sets the gzip level (0-9) of new pool files, 9 by default\n";
+		std::cerr << "- OMP_NUM_THREADS environment variable sets the number of threads, one per CPU by default\n";
 		return 1;
 	}
 

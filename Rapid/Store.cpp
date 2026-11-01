@@ -94,6 +94,7 @@ int StoreT::getPoolCompressionLevel() const
 std::string StoreT::getTempPath()
 {
 	unsigned char Random[8];
+	std::lock_guard<std::mutex> Lock{mMutex};
 	for (std::size_t Index = 0; Index < 8; ++Index) Random[Index] = mDistribution(mEngine);
 	std::array<char, 16> Hexed;
 	Hex::encode(Hexed.data(), Random, 8);

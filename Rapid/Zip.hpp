@@ -2,6 +2,7 @@
 
 #include "ZipFile.hpp"
 
+#include <cstddef>
 #include <string>
 #include <stdexcept>
 
@@ -18,20 +19,19 @@ class ZipT
 	ZipT(std::string const & Path, int Flags);
 	~ZipT();
 
+	std::size_t getNumEntries() const;
+
+	// Calls Functor with the file at Index, directories are skipped
 	template<typename FunctorT>
-	void iterateFiles(FunctorT Functor)
+	void readFile(std::size_t Index, FunctorT Functor)
 	{
 		struct zip_stat Stat;
-		auto NumEntries = zip_get_num_entries(mZip, 0);
-		for (int I = 0; I != NumEntries; ++I)
-		{
-			auto Error = zip_stat_index(mZip, I, 0, &Stat);
-			if (Error != 0) throw std::runtime_error{"Error reading zip"};
-			auto Length = std::char_traits<char>::length(Stat.name);
-			if (Length == 0 || Stat.name[Length - 1] == '/') continue;
-			auto File = ZipFileT{Stat.name, zip_fopen_index(mZip, I, 0)};
-			Functor(File);
-		}
+		auto Error = zip_stat_index(mZip, Index, 0, &Stat);
+		if (Error != 0) throw std::runtime_error{"Error reading zip"};
+		auto Length = std::char_traits<char>::length(Stat.name);
+		if (Length == 0 || Stat.name[Length - 1] == '/') return;
+		auto File = ZipFileT{Stat.name, zip_fopen_index(mZip, Index, 0)};
+		Functor(File);
 	}
 };
 

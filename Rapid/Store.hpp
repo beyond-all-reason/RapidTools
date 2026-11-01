@@ -2,6 +2,7 @@
 
 #include "Md5.hpp"
 
+#include <mutex>
 #include <random>
 
 namespace Rapid {
@@ -10,6 +11,7 @@ class StoreT
 {
 	private:
 	std::string mRoot;
+	std::mutex mMutex;
 	std::default_random_engine mEngine;
 	std::uniform_int_distribution<unsigned char> mDistribution;
 	int mPoolCompressionLevel;

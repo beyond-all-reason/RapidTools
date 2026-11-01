@@ -15,6 +15,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 # Only Linux is supported, so we can fully depend on pkg-config
 find_package(PkgConfig REQUIRED)
+find_package(OpenMP REQUIRED)
 pkg_check_modules(zlib REQUIRED IMPORTED_TARGET zlib)
 pkg_check_modules(lua51 REQUIRED IMPORTED_TARGET lua51)
 pkg_check_modules(libgit2 REQUIRED IMPORTED_TARGET libgit2)
@@ -34,6 +35,7 @@ add_library(Rapid
     Rapid/Marshal.cpp
     Rapid/Md5.cpp
     Rapid/Optional.cpp
+    Rapid/Parallel.cpp
     Rapid/PoolArchive.cpp
     Rapid/PoolFile.cpp
     Rapid/ScopeGuard.cpp
@@ -45,7 +47,7 @@ add_library(Rapid
     Rapid/ZipFile.cpp
 )
 target_link_libraries(Rapid
-    PUBLIC PkgConfig::lua51 PkgConfig::zlib PkgConfig::libzip PkgConfig::libcrypto
+    PUBLIC PkgConfig::lua51 PkgConfig::zlib PkgConfig::libzip PkgConfig::libcrypto OpenMP::OpenMP_CXX
 )
 target_include_directories(Rapid
     PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
