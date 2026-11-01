@@ -145,15 +145,11 @@ void processDiff(git_diff *Diff, StoreT& Store, PoolArchiveT& Archive, git_repos
 	// Helper function used for adds/modifications
 	auto add = [&](git_diff_delta const * Delta, const std::string& fullPath)
 	{
-		PoolFileT File{Store};
 		git_blob * Blob;
 
 		checkRet(git_blob_lookup(&Blob, Repo, &Delta->new_file.id), "git_blob_lookup");
 		auto && BlobGuard = makeScopeGuard([&] { git_blob_free(Blob); });
-		auto Size = git_blob_rawsize(Blob);
-		auto Pointer = static_cast<char const *>(git_blob_rawcontent(Blob));
-		File.write(Pointer, Size);
-		auto FileEntry = File.close();
+		auto FileEntry = addPoolFile(Store, git_blob_rawcontent(Blob), git_blob_rawsize(Blob));
 		Archive.add(fullPath, FileEntry);
 	};
 
@@ -373,12 +369,12 @@ void buildGit(
 	auto && BlobGuard = makeScopeGuard([&] { git_blob_free(Blob); });
 	auto Size = git_blob_rawsize(Blob);
 	auto Pointer = static_cast<char const *>(git_blob_rawcontent(Blob));
-	PoolFileT File{Store};
+	std::string ModinfoData;
 	replaceVersion(Pointer, Size, CommitInfo.Version, [&](char const * Data, std::size_t Length)
 	{
-		File.write(Data, Length);
+		ModinfoData.append(Data, Length);
 	});
-	auto FileEntry = File.close();
+	auto FileEntry = addPoolFile(Store, ModinfoData.data(), ModinfoData.size());
 	Archive.add(Modinfo, FileEntry);
 	auto ArchiveEntry = Archive.save();
 

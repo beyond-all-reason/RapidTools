@@ -29,12 +29,12 @@ void addZip(
 	// Add all files
 	Zip.iterateFiles([&](ZipFileT const & File)
 	{
-		PoolFileT PoolFile{Store};
+		std::string Data;
 		File.cat([&](char const * Buffer, std::size_t Length)
 		{
-			PoolFile.write(Buffer, Length);
+			Data.append(Buffer, Length);
 		});
-		auto Entry = PoolFile.close();
+		auto Entry = addPoolFile(Store, Data.data(), Data.size());
 		Archive.add(File.getName(), Entry);
 	});
 

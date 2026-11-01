@@ -116,6 +116,16 @@ std::string StoreT::getPoolPath(DigestT const & Digest) const
 	return concat(mRoot, "/pool/", Prefix, '/', Hexed, ".gz");
 }
 
+bool StoreT::hasPoolFile(DigestT const & Digest) const
+{
+	auto Path = getPoolPath(Digest);
+	struct stat Stats;
+	auto Error = stat(Path.c_str(), &Stats);
+	if (Error == 0) return true;
+	if (errno == ENOENT) return false;
+	throw std::runtime_error{"Error checking pool file: " + Path};
+}
+
 std::string StoreT::getVersionsPath() const
 {
 	return concat(mRoot, "/versions.gz");
